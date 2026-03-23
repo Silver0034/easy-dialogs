@@ -55,17 +55,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.05rem;
   border: 0;
   border-radius: 999px;
-  background: transparent;
-  color: currentColor;
+  background: oklch(100% 0 271deg / 0.65);
+  color: black;
   font-size: 1.75rem;
   line-height: 1;
   cursor: pointer;
   z-index: 10;
+  backdrop-filter: blur(0.25rem);
 }
 .easy-dialogs__dialog .easy-dialogs__close:focus-visible {
   outline: 2px solid currentColor;
