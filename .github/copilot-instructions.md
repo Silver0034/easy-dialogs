@@ -76,12 +76,14 @@ Dialogs should end up appended to the first available target in this order:
 - Prefer `register_post_meta()` with `show_in_rest` over legacy metabox persistence patterns
 - Prefer a document settings sidebar panel instead of classic metabox UI
 - Keep frontend rendering server-driven and let JavaScript handle client-only concerns such as DOM relocation, delay, and session-based open suppression
+- If the editor bundle uses WordPress globals instead of imported packages, keep explicit `wp-*` dependencies in the PHP enqueue call so script load order stays reliable
 
 ## Current Project Structure
 
 ```text
 easy-dialogs/
-|-- copilot-instructions.md
+|-- .github/
+|   `-- copilot-instructions.md
 |-- package.json
 |-- webpack.config.js
 |-- .gitignore

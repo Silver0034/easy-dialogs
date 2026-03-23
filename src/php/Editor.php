@@ -17,12 +17,29 @@ final class Editor
         $script_path     = plugin_dir_path(EASY_DIALOGS_FILE) . 'dist/' . $script_basename;
         $style_path      = plugin_dir_path(EASY_DIALOGS_FILE) . 'dist/' . $style_basename;
         $asset           = Plugin::asset_metadata('easy-dialogs-editor.min.asset.php');
+        $dependencies    = array_values(
+            array_unique(
+                array_merge(
+                    $asset['dependencies'],
+                    array(
+                        'wp-components',
+                        'wp-core-data',
+                        'wp-data',
+                        'wp-dom-ready',
+                        'wp-editor',
+                        'wp-element',
+                        'wp-i18n',
+                        'wp-plugins',
+                    )
+                )
+            )
+        );
 
         if (file_exists($script_path)) {
             wp_enqueue_script(
                 'easy-dialogs-editor',
                 Plugin::asset_url($script_basename),
-                $asset['dependencies'],
+                $dependencies,
                 $asset['version'],
                 true
             );

@@ -160,9 +160,11 @@ final class Meta
         );
     }
 
-    public function can_edit_dialogs(): bool
+    public function can_edit_dialogs(bool $allowed, string $meta_key, int $post_id): bool
     {
-        return current_user_can('edit_posts');
+        unset($allowed, $meta_key);
+
+        return current_user_can('edit_post', $post_id);
     }
 
     public function sanitize_boolean(mixed $value): bool
