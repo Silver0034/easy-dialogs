@@ -1,0 +1,35 @@
+{
+	"name": "easy-dialogs",
+	"version": "0.1.0",
+	"description": "WordPress plugin for private, conditionally rendered site dialogs.",
+	"private": true,
+	"scripts": {
+		"start": "webpack --watch --mode=development",
+		"build": "webpack --mode=production"
+	},
+	"keywords": [
+		"wordpress",
+		"plugin",
+		"dialog",
+		"modal",
+		"gutenberg"
+	],
+	"license": "GPL-2.0-or-later",
+	"engines": {
+		"node": ">=20"
+	},
+	"devDependencies": {
+		"@wordpress/babel-preset-default": "^8.31.0",
+		"@wordpress/dependency-extraction-webpack-plugin": "^6.31.0",
+		"babel-loader": "^10.0.0",
+		"css-loader": "^7.1.2",
+		"css-minimizer-webpack-plugin": "^8.0.0",
+		"mini-css-extract-plugin": "^2.9.2",
+		"sass": "^1.86.3",
+		"sass-loader": "^16.0.5",
+		"terser-webpack-plugin": "^5.3.14",
+		"webpack": "^5.99.9",
+		"webpack-cli": "^6.0.1"
+	},
+	"type": "commonjs"
+}

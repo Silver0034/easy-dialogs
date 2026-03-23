@@ -1,0 +1,93 @@
+@use 'variables' as *;
+
+.easy-dialogs__dialog {
+	width: min(var(--easy-dialog-width, 42rem), calc(100vw - 2rem));
+	max-width: calc(100vw - 2rem);
+	padding: 0;
+	border: 0;
+	border-radius: $easy-dialog-radius;
+	background: var(
+		--wp--preset--color--base,
+		var(--wp--preset--color--background, Canvas)
+	);
+	color: inherit;
+	box-shadow: $easy-dialog-shadow;
+	opacity: 0;
+	transform: translateY(1rem);
+	transition:
+		opacity $easy-dialog-transition,
+		transform $easy-dialog-transition,
+		overlay $easy-dialog-transition allow-discrete,
+		display $easy-dialog-transition allow-discrete;
+
+	&[open] {
+		opacity: 1;
+		transform: translateY(0);
+
+		@starting-style {
+			opacity: 0;
+			transform: translateY(1rem);
+		}
+	}
+
+	&::backdrop {
+		background: $easy-dialog-backdrop;
+		backdrop-filter: blur(0.5rem);
+		opacity: 1;
+		transition: opacity $easy-dialog-transition;
+	}
+
+	&[open]::backdrop {
+		@starting-style {
+			opacity: 0;
+		}
+	}
+}
+
+.easy-dialogs__inner {
+	position: relative;
+	padding: clamp(1.5rem, 1.15rem + 1vw, 2.5rem);
+}
+
+.easy-dialogs__title {
+	margin: 0 2.5rem 1rem 0;
+	font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.9rem);
+	line-height: 1.2;
+}
+
+.easy-dialogs__content > :first-child {
+	margin-top: 0;
+}
+
+.easy-dialogs__content > :last-child {
+	margin-bottom: 0;
+}
+
+.easy-dialogs__close {
+	position: absolute;
+	top: 0.85rem;
+	right: 0.85rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: currentColor;
+	font-size: 1.75rem;
+	line-height: 1;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	span {
+		display: inline-block;
+		transform: translateY(-0.05em);
+	}
+}
