@@ -1,1 +1,80 @@
-.easy-dialogs__dialog{background:var(--wp--preset--color--base,var(--wp--preset--color--background,Canvas));border:0;border-radius:1rem;box-shadow:0 1.5rem 4rem rgba(15,23,42,.22);color:inherit;max-width:calc(100vw - 2rem);opacity:0;padding:0;transform:translateY(1rem);transition:opacity .22s cubic-bezier(.2,.85,.2,1),transform .22s cubic-bezier(.2,.85,.2,1),overlay allow-discrete .22s cubic-bezier(.2,.85,.2,1),display allow-discrete .22s cubic-bezier(.2,.85,.2,1);width:min(var(--easy-dialog-width,42rem),100vw - 2rem)}.easy-dialogs__dialog[open]{opacity:1;transform:translateY(0)}@starting-style{.easy-dialogs__dialog[open]{opacity:0;transform:translateY(1rem)}}.easy-dialogs__dialog::backdrop{backdrop-filter:blur(.5rem);background:rgba(12,18,27,.5);opacity:1;transition:opacity .22s cubic-bezier(.2,.85,.2,1)}@starting-style{.easy-dialogs__dialog[open]::backdrop{opacity:0}}.easy-dialogs__inner{padding:clamp(1.5rem,1.15rem + 1vw,2.5rem);position:relative}.easy-dialogs__title{font-size:clamp(1.35rem,1.15rem + .7vw,1.9rem);line-height:1.2;margin:0 2.5rem 1rem 0}.easy-dialogs__content>:first-child{margin-top:0}.easy-dialogs__content>:last-child{margin-bottom:0}.easy-dialogs__close{align-items:center;background:transparent;border:0;border-radius:999px;color:currentColor;cursor:pointer;display:inline-flex;font-size:1.75rem;height:2.5rem;justify-content:center;line-height:1;padding:0;position:absolute;right:.85rem;top:.85rem;width:2.5rem}.easy-dialogs__close:focus-visible{outline:2px solid currentColor;outline-offset:2px}.easy-dialogs__close span{display:inline-block;transform:translateY(-.05em)}
+/*!*****************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/sass-loader/dist/cjs.js!./src/scss/frontend.scss ***!
+  \*****************************************************************************************************************/
+.easy-dialogs__dialog {
+  width: min(var(--easy-dialog-width, 42rem), 100vw - 2rem);
+  max-width: calc(100vw - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--wp--preset--color--base, var(--wp--preset--color--background, Canvas));
+  color: inherit;
+  box-shadow: 0 1.5rem 4rem rgba(15, 23, 42, 0.22);
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 220ms cubic-bezier(0.2, 0.85, 0.2, 1), transform 220ms cubic-bezier(0.2, 0.85, 0.2, 1), overlay 220ms cubic-bezier(0.2, 0.85, 0.2, 1) allow-discrete, display 220ms cubic-bezier(0.2, 0.85, 0.2, 1) allow-discrete;
+}
+.easy-dialogs__dialog[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+@starting-style {
+  .easy-dialogs__dialog[open] {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+.easy-dialogs__dialog::backdrop {
+  background: rgba(12, 18, 27, 0.5);
+  backdrop-filter: blur(0.5rem);
+  opacity: 1;
+  transition: opacity 220ms cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+@starting-style {
+  .easy-dialogs__dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+.easy-dialogs__dialog .easy-dialogs__inner {
+  position: relative;
+  padding: clamp(1.5rem, 1.15rem + 1vw, 2.5rem);
+}
+.easy-dialogs__dialog .easy-dialogs__title {
+  margin: 0 2.5rem 1rem 0;
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.9rem);
+  line-height: 1.2;
+}
+.easy-dialogs__dialog .easy-dialogs__content > :first-child {
+  margin-top: 0;
+}
+.easy-dialogs__dialog .easy-dialogs__content > :last-child {
+  margin-bottom: 0;
+}
+.easy-dialogs__dialog .easy-dialogs__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: currentColor;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.easy-dialogs__dialog .easy-dialogs__close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.easy-dialogs__dialog .easy-dialogs__close span {
+  display: inline-block;
+  transform: translateY(-0.05em);
+}
+
+/*# sourceMappingURL=easy-dialogs.min.css.map*/
