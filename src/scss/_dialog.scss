@@ -3,6 +3,12 @@
 .easy-dialogs__dialog {
 	width: min(var(--easy-dialog-width, 42rem), calc(100vw - 2rem));
 	max-width: calc(100vw - 2rem);
+	max-height: calc(100vh - 2rem);
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	margin: 0;
+	overflow: auto;
 	padding: 0;
 	border: 0;
 	border-radius: $easy-dialog-radius;
@@ -13,7 +19,7 @@
 	color: inherit;
 	box-shadow: $easy-dialog-shadow;
 	opacity: 0;
-	transform: translateY(1rem);
+	transform: translate(-50%, -50%) translateY(1rem);
 	transition:
 		opacity $easy-dialog-transition,
 		transform $easy-dialog-transition,
@@ -22,11 +28,11 @@
 
 	&[open] {
 		opacity: 1;
-		transform: translateY(0);
+		transform: translate(-50%, -50%) translateY(0);
 
 		@starting-style {
 			opacity: 0;
-			transform: translateY(1rem);
+			transform: translate(-50%, -50%) translateY(1rem);
 		}
 	}
 
@@ -88,6 +94,17 @@
 		&:focus-visible {
 			outline: 2px solid currentColor;
 			outline-offset: 2px;
+		}
+
+		&.easy-dialogs__close--focus-only {
+			opacity: 0;
+			pointer-events: none;
+
+			&:focus,
+			&:focus-visible {
+				opacity: 1;
+				pointer-events: auto;
+			}
 		}
 
 		span {

@@ -4,6 +4,12 @@
 .easy-dialogs__dialog {
   width: min(var(--easy-dialog-width, 42rem), 100vw - 2rem);
   max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  overflow: auto;
   padding: 0;
   border: 0;
   border-radius: 1rem;
@@ -11,17 +17,17 @@
   color: inherit;
   box-shadow: 0 1.5rem 4rem rgba(15, 23, 42, 0.22);
   opacity: 0;
-  transform: translateY(1rem);
+  transform: translate(-50%, -50%) translateY(1rem);
   transition: opacity 220ms cubic-bezier(0.2, 0.85, 0.2, 1), transform 220ms cubic-bezier(0.2, 0.85, 0.2, 1), overlay 220ms cubic-bezier(0.2, 0.85, 0.2, 1) allow-discrete, display 220ms cubic-bezier(0.2, 0.85, 0.2, 1) allow-discrete;
 }
 .easy-dialogs__dialog[open] {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, -50%) translateY(0);
 }
 @starting-style {
   .easy-dialogs__dialog[open] {
     opacity: 0;
-    transform: translateY(1rem);
+    transform: translate(-50%, -50%) translateY(1rem);
   }
 }
 .easy-dialogs__dialog::backdrop {
@@ -71,6 +77,14 @@
 .easy-dialogs__dialog .easy-dialogs__close:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+.easy-dialogs__dialog .easy-dialogs__close.easy-dialogs__close--focus-only {
+  opacity: 0;
+  pointer-events: none;
+}
+.easy-dialogs__dialog .easy-dialogs__close.easy-dialogs__close--focus-only:focus, .easy-dialogs__dialog .easy-dialogs__close.easy-dialogs__close--focus-only:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 .easy-dialogs__dialog .easy-dialogs__close span {
   display: inline-block;

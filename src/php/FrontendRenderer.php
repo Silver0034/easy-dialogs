@@ -166,6 +166,9 @@ final class FrontendRenderer
         $delay_seconds   = (int) get_post_meta($dialog->ID, Meta::DELAY_SECONDS, true);
         $frequency       = (string) get_post_meta($dialog->ID, Meta::FREQUENCY, true);
         $show_close_icon = (bool) get_post_meta($dialog->ID, Meta::SHOW_CLOSE_ICON, true);
+        $close_class     = $show_close_icon
+            ? 'easy-dialogs__close'
+            : 'easy-dialogs__close easy-dialogs__close--focus-only';
         $aria_label      = '' !== $title ? esc_attr($title) : esc_attr__('Site dialog', 'easy-dialogs');
         $style_attribute = '' !== $width
             ? ' style="--easy-dialog-width: ' . esc_attr($width) . ';"'
@@ -182,15 +185,14 @@ final class FrontendRenderer
             echo ' data-easy-dialog-title="' . esc_attr($title) . '"';
         }
         echo $style_attribute;
+        echo ' tabindex="-1"';
         echo ' aria-label="' . $aria_label . '"';
         echo '>';
         echo '<div class="easy-dialogs__inner">';
 
-        if ($show_close_icon) {
-            echo '<button type="button" class="easy-dialogs__close" data-easy-dialog-close aria-label="' . esc_attr__('Close dialog', 'easy-dialogs') . '">';
-            echo '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="4"><path d="M24 44c11.046 0 20-8.954 20-20S35.046 4 24 4S4 12.954 4 24s8.954 20 20 20Z"/><path stroke-linecap="round" d="M29.657 18.343L18.343 29.657m0-11.314l11.314 11.314"/></g></svg>';
-            echo '</button>';
-        }
+        echo '<button type="button" class="' . esc_attr($close_class) . '" data-easy-dialog-close aria-label="' . esc_attr__('Close dialog', 'easy-dialogs') . '">';
+        echo '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="4"><path d="M24 44c11.046 0 20-8.954 20-20S35.046 4 24 4S4 12.954 4 24s8.954 20 20 20Z"/><path stroke-linecap="round" d="M29.657 18.343L18.343 29.657m0-11.314l11.314 11.314"/></g></svg>';
+        echo '</button>';
 
         echo '<div class="easy-dialogs__content">' . $content . '</div>';
         echo '</div>';

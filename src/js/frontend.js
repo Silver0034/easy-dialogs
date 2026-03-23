@@ -1,4 +1,5 @@
 const STORAGE_PREFIX = 'easy-dialog-seen-'
+const dialogOpeners = new WeakMap()
 
 function getDialogRoot() {
 	return document.getElementById('easy-dialogs-root')
@@ -70,12 +71,49 @@ function bindBackdropClose(dialog) {
 	})
 }
 
+function focusDialog(dialog) {
+	// Move initial focus to the dialog itself so keyboard users start at the modal container.
+	window.setTimeout(() => {
+		if (!dialog.open) {
+			return
+		}
+
+		if (!dialog.hasAttribute('tabindex')) {
+			dialog.setAttribute('tabindex', '-1')
+		}
+
+		dialog.focus({ preventScroll: true })
+	}, 0)
+}
+
+function rememberDialogOpener(dialog) {
+	const activeElement = document.activeElement
+
+	if (activeElement instanceof HTMLElement) {
+		dialogOpeners.set(dialog, activeElement)
+	}
+}
+
+function restoreDialogOpener(dialog) {
+	const opener = dialogOpeners.get(dialog)
+	dialogOpeners.delete(dialog)
+
+	if (!(opener instanceof HTMLElement) || !opener.isConnected) {
+		return
+	}
+
+	window.setTimeout(() => {
+		opener.focus({ preventScroll: true })
+	}, 0)
+}
+
 function openDialog(dialog, storage) {
 	if (dialog.open) {
 		return
 	}
 
 	const dialogId = dialog.dataset.easyDialogId
+	rememberDialogOpener(dialog)
 
 	// Increment count in both modes (only-show-once and show-every-page-visit)
 	incrementDialogShowCount(storage, dialogId)
@@ -83,6 +121,7 @@ function openDialog(dialog, storage) {
 	try {
 		if (typeof dialog.showModal === 'function') {
 			dialog.showModal()
+			focusDialog(dialog)
 			return
 		}
 	} catch (error) {
@@ -90,6 +129,7 @@ function openDialog(dialog, storage) {
 	}
 
 	dialog.setAttribute('open', 'open')
+	focusDialog(dialog)
 }
 
 function initializeDialog(dialog, targetContainer, storage) {
@@ -108,6 +148,9 @@ function initializeDialog(dialog, targetContainer, storage) {
 	targetContainer.appendChild(dialog)
 	bindCloseButton(dialog)
 	bindBackdropClose(dialog)
+	dialog.addEventListener('close', () => {
+		restoreDialogOpener(dialog)
+	})
 
 	if (delaySeconds > 0) {
 		window.setTimeout(
