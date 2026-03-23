@@ -2,6 +2,7 @@
 
 namespace EasyDialogs;
 
+use WP_Post;
 use WP_Query;
 
 final class PostType
@@ -49,12 +50,81 @@ final class PostType
             return;
         }
 
-        $post_id = get_queried_object_id();
+        if (is_singular(self::POST_TYPE) || is_post_type_archive(self::POST_TYPE)) {
+            $this->send_404();
 
-        if (! $post_id || self::POST_TYPE !== get_post_type($post_id)) {
             return;
         }
 
+        $post_id = get_queried_object_id();
+
+        if ($post_id && self::POST_TYPE === get_post_type($post_id)) {
+            $this->send_404();
+
+            return;
+        }
+
+        foreach (array('p', 'page_id') as $query_var) {
+            $direct_post_id = absint(get_query_var($query_var));
+
+            if ($direct_post_id && self::POST_TYPE === get_post_type($direct_post_id)) {
+                $this->send_404();
+
+                return;
+            }
+        }
+
+        $queried_object = get_queried_object();
+
+        if (! $queried_object instanceof WP_Post || self::POST_TYPE !== $queried_object->post_type) {
+            return;
+        }
+
+        $this->send_404();
+    }
+
+    public function exclude_from_search_queries(WP_Query $query): void
+    {
+        if (is_admin() || ! $query->is_main_query() || ! $query->is_search()) {
+            return;
+        }
+
+        $post_type = $query->get('post_type');
+
+        if (empty($post_type)) {
+            return;
+        }
+
+        $searchable_post_types = array_values(
+            array_diff(
+                get_post_types(
+                    array(
+                        'exclude_from_search' => false,
+                    ),
+                    'names'
+                ),
+                array(self::POST_TYPE)
+            )
+        );
+
+        if ('any' === $post_type || self::POST_TYPE === $post_type) {
+            $query->set('post_type', $searchable_post_types);
+
+            return;
+        }
+
+        if (! is_array($post_type)) {
+            return;
+        }
+
+        $query->set(
+            'post_type',
+            array_values(array_diff($post_type, array(self::POST_TYPE)))
+        );
+    }
+
+    private function send_404(): void
+    {
         global $wp_query;
 
         if ($wp_query instanceof WP_Query) {
@@ -68,8 +138,10 @@ final class PostType
 
         if ('' !== $template) {
             include $template;
+
+            exit;
         }
 
-        exit;
+        wp_die(esc_html__('Not found.', 'easy-dialogs'), '', array('response' => 404));
     }
 }

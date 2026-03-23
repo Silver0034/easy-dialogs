@@ -65,6 +65,12 @@ final class PathMatcher
 
     public static function normalize_pattern(string $pattern): string
     {
+        $pattern = trim($pattern);
+
+        if ('*' === $pattern) {
+            return '*';
+        }
+
         return self::normalize_path($pattern);
     }
 }

@@ -71,6 +71,7 @@ final class Plugin
     {
         add_action('init', array($this->post_type, 'register'));
         add_action('init', array($this->meta, 'register'));
+        add_action('pre_get_posts', array($this->post_type, 'exclude_from_search_queries'));
         add_action('template_redirect', array($this->post_type, 'prevent_public_access'));
         add_action('enqueue_block_editor_assets', array($this->editor, 'enqueue_assets'));
         add_action('wp_enqueue_scripts', array($this->frontend_renderer, 'enqueue_assets'));
