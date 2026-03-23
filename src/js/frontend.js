@@ -46,6 +46,34 @@ function incrementDialogShowCount(storage, dialogId) {
 	storage.setItem(`${STORAGE_PREFIX}${dialogId}`, String(currentCount + 1))
 }
 
+function pushDataLayerEvent(eventName, payload = {}) {
+	if (typeof window === 'undefined' || !Array.isArray(window.dataLayer)) {
+		return
+	}
+
+	window.dataLayer.push({
+		event: eventName,
+		plugin: 'easy-dialogs',
+		...payload
+	})
+}
+
+function getDialogTrackingData(dialog, storage) {
+	const dialogId = dialog.dataset.easyDialogId || ''
+	const delaySeconds = Math.max(
+		0,
+		Number(dialog.dataset.easyDialogDelay || 0)
+	)
+	const showOnce = dialog.dataset.easyDialogShowOnce === '1'
+
+	return {
+		dialog_id: dialogId,
+		dialog_frequency: showOnce ? 'once' : 'always',
+		dialog_delay_seconds: delaySeconds,
+		dialog_show_count: getDialogShowCount(storage, dialogId)
+	}
+}
+
 function bindCloseButton(dialog) {
 	const closeButton = dialog.querySelector('[data-easy-dialog-close]')
 
@@ -122,6 +150,10 @@ function openDialog(dialog, storage) {
 		if (typeof dialog.showModal === 'function') {
 			dialog.showModal()
 			focusDialog(dialog)
+			pushDataLayerEvent(
+				'easy_dialog_open',
+				getDialogTrackingData(dialog, storage)
+			)
 			return
 		}
 	} catch (error) {
@@ -130,6 +162,10 @@ function openDialog(dialog, storage) {
 
 	dialog.setAttribute('open', 'open')
 	focusDialog(dialog)
+	pushDataLayerEvent(
+		'easy_dialog_open',
+		getDialogTrackingData(dialog, storage)
+	)
 }
 
 function initializeDialog(dialog, targetContainer, storage) {
@@ -142,6 +178,10 @@ function initializeDialog(dialog, targetContainer, storage) {
 
 	// Check if should skip (only for show-once mode): if count >= 1, already shown
 	if (showOnce && getDialogShowCount(storage, dialogId) >= 1) {
+		pushDataLayerEvent('easy_dialog_suppressed', {
+			...getDialogTrackingData(dialog, storage),
+			suppression_reason: 'session_show_once'
+		})
 		return
 	}
 
@@ -150,6 +190,10 @@ function initializeDialog(dialog, targetContainer, storage) {
 	bindBackdropClose(dialog)
 	dialog.addEventListener('close', () => {
 		restoreDialogOpener(dialog)
+		pushDataLayerEvent('easy_dialog_close', {
+			...getDialogTrackingData(dialog, storage),
+			close_reason: dialog.returnValue || 'dismiss'
+		})
 	})
 
 	if (delaySeconds > 0) {

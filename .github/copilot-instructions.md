@@ -54,6 +54,7 @@ Store dialog configuration in post meta exposed to the block editor sidebar.
 - Use CSS `@starting-style` for a fade-in-up effect when supported; fall back to native open behavior without JavaScript animation workarounds
 - Always keep a close button in the DOM for keyboard accessibility; when `Show Close Icon` is disabled, visually hide it by default but reveal it on focus
 - On open, move focus to the dialog container; on close, return focus to the previously focused element when it still exists
+- If `window.dataLayer` exists, push lightweight dialog lifecycle events (`easy_dialog_open`, `easy_dialog_close`, `easy_dialog_suppressed`) with non-PII metadata
 
 ### DOM placement
 
