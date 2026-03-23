@@ -46,6 +46,14 @@
 	.easy-dialogs__inner {
 		position: relative;
 		padding: clamp(1.5rem, 1.15rem + 1vw, 2.5rem);
+
+		// Remove padding if content is wrapped in a single container block
+		// (Group, Stack, Row, etc. — blocks that manage their own spacing)
+		&:has(> .easy-dialogs__content > .wp-block-group:only-child),
+		&:has(> .easy-dialogs__content > .wp-block-stack:only-child),
+		&:has(> .easy-dialogs__content > .wp-block-row:only-child) {
+			padding: 0;
+		}
 	}
 
 	.easy-dialogs__content {
@@ -74,6 +82,7 @@
 		font-size: 1.75rem;
 		line-height: 1;
 		cursor: pointer;
+		z-index: 10;
 
 		&:focus-visible {
 			outline: 2px solid currentColor;
