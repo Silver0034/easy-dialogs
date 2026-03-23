@@ -23,7 +23,6 @@ final class Editor
                     $asset['dependencies'],
                     array(
                         'wp-components',
-                        'wp-core-data',
                         'wp-data',
                         'wp-dom-ready',
                         'wp-editor',

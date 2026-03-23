@@ -35,8 +35,9 @@ Store dialog configuration in post meta exposed to the block editor sidebar.
 
 - Optional start date
 - Optional end date
+- Start date is inclusive and end date is exclusive
 - Dialog width with a unit selector similar to Gutenberg width controls
-- Frequency choice: `Only Show Once` or `Show Every Page Visit`
+- Frequency choice: `Only Show Once` or `Show Every Visit`
 - Page scope choice: `Show On All Pages` or `Show On Some Pages`
 - When scope is `Show On Some Pages`, show a textarea with one path pattern per line
 - Path patterns use simple glob behavior with `*`
@@ -77,6 +78,8 @@ Dialogs should end up appended to the first available target in this order:
 - Prefer a document settings sidebar panel instead of classic metabox UI
 - Keep frontend rendering server-driven and let JavaScript handle client-only concerns such as DOM relocation, delay, and session-based open suppression
 - If the editor bundle uses WordPress globals instead of imported packages, keep explicit `wp-*` dependencies in the PHP enqueue call so script load order stays reliable
+- When block editor sidebar settings are stored in post meta, keep `custom-fields` support enabled on the post type so Gutenberg persists the registered meta values
+- When the document sidebar edits registered post meta, prefer `core/editor` state APIs such as `getEditedPostAttribute( 'meta' )` and `editPost()` over indirect entity bindings
 
 ## Current Project Structure
 

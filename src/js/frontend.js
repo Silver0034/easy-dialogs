@@ -27,20 +27,22 @@ function getTargetContainer() {
 	)
 }
 
-function hasSeenDialog(storage, dialogId) {
+function getDialogShowCount(storage, dialogId) {
 	if (!storage || !dialogId) {
-		return false
+		return 0
 	}
 
-	return storage.getItem(`${STORAGE_PREFIX}${dialogId}`) === '1'
+	const count = storage.getItem(`${STORAGE_PREFIX}${dialogId}`)
+	return count ? parseInt(count, 10) : 0
 }
 
-function markDialogSeen(storage, dialogId) {
+function incrementDialogShowCount(storage, dialogId) {
 	if (!storage || !dialogId) {
 		return
 	}
 
-	storage.setItem(`${STORAGE_PREFIX}${dialogId}`, '1')
+	const currentCount = getDialogShowCount(storage, dialogId)
+	storage.setItem(`${STORAGE_PREFIX}${dialogId}`, String(currentCount + 1))
 }
 
 function bindCloseButton(dialog) {
@@ -74,11 +76,9 @@ function openDialog(dialog, storage) {
 	}
 
 	const dialogId = dialog.dataset.easyDialogId
-	const showOnce = dialog.dataset.easyDialogShowOnce === '1'
 
-	if (showOnce) {
-		markDialogSeen(storage, dialogId)
-	}
+	// Increment count in both modes (only-show-once and show-every-page-visit)
+	incrementDialogShowCount(storage, dialogId)
 
 	try {
 		if (typeof dialog.showModal === 'function') {
@@ -100,14 +100,14 @@ function initializeDialog(dialog, targetContainer, storage) {
 	)
 	const showOnce = dialog.dataset.easyDialogShowOnce === '1'
 
+	// Check if should skip (only for show-once mode): if count >= 1, already shown
+	if (showOnce && getDialogShowCount(storage, dialogId) >= 1) {
+		return
+	}
+
 	targetContainer.appendChild(dialog)
 	bindCloseButton(dialog)
 	bindBackdropClose(dialog)
-
-	if (showOnce && hasSeenDialog(storage, dialogId)) {
-		dialog.remove()
-		return
-	}
 
 	if (delaySeconds > 0) {
 		window.setTimeout(

@@ -120,27 +120,30 @@ final class FrontendRenderer
             return false;
         }
 
-        return PathMatcher::matches_any(PathMatcher::current_request_path(), $page_paths);
+        $matches_path = PathMatcher::matches_any(PathMatcher::current_request_path(), $page_paths);
+        $exclude      = (bool) get_post_meta($dialog->ID, Meta::EXCLUDE_PATHS, true);
+
+        return $exclude ? ! $matches_path : $matches_path;
     }
 
     private function is_within_schedule(WP_Post $dialog): bool
     {
         $now        = current_datetime();
         $start_date = $this->parse_date((string) get_post_meta($dialog->ID, Meta::START_DATE, true));
-        $end_date   = $this->parse_date((string) get_post_meta($dialog->ID, Meta::END_DATE, true), true);
+        $end_date   = $this->parse_date((string) get_post_meta($dialog->ID, Meta::END_DATE, true));
 
         if ($start_date instanceof DateTimeImmutable && $now < $start_date) {
             return false;
         }
 
-        if ($end_date instanceof DateTimeImmutable && $now > $end_date) {
+        if ($end_date instanceof DateTimeImmutable && $now >= $end_date) {
             return false;
         }
 
         return true;
     }
 
-    private function parse_date(string $value, bool $end_of_day = false): ?DateTimeImmutable
+    private function parse_date(string $value): ?DateTimeImmutable
     {
         if ('' === trim($value)) {
             return null;
@@ -152,7 +155,7 @@ final class FrontendRenderer
             return null;
         }
 
-        return $end_of_day ? $date->setTime(23, 59, 59) : $date->setTime(0, 0);
+        return $date->setTime(0, 0);
     }
 
     private function render_dialog(WP_Post $dialog): void

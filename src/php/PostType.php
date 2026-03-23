@@ -39,7 +39,7 @@ final class PostType
                 'query_var'           => false,
                 'map_meta_cap'        => true,
                 'menu_icon'           => 'dashicons-format-chat',
-                'supports'            => array('title', 'editor', 'revisions'),
+                'supports'            => array('title', 'editor', 'revisions', 'custom-fields'),
             )
         );
     }

@@ -4,13 +4,11 @@
 	const { PluginDocumentSettingPanel } = wp.editor
 	const {
 		__experimentalUnitControl: UnitControl,
-		RadioControl,
 		TextControl,
 		TextareaControl,
 		ToggleControl
 	} = wp.components
-	const { useEntityProp } = wp.coreData
-	const { useSelect } = wp.data
+	const { useDispatch, useSelect } = wp.data
 	const { createElement, Fragment } = wp.element
 
 	const META_KEYS = {
@@ -20,6 +18,7 @@
 		frequency: '_easy_dialog_frequency',
 		pageScope: '_easy_dialog_page_scope',
 		pagePaths: '_easy_dialog_page_paths',
+		excludePaths: '_easy_dialog_exclude_matching_paths',
 		showCloseIcon: '_easy_dialog_show_close_icon',
 		delaySeconds: '_easy_dialog_delay_seconds'
 	}
@@ -33,25 +32,92 @@
 		{ value: 'vh', label: 'vh' }
 	]
 
+	const delayUnits = [{ value: 's', label: 's' }]
+
+	function formatDelayValue(value) {
+		const parsedValue = Number.parseInt(value, 10)
+
+		return `${Number.isNaN(parsedValue) ? 0 : Math.max(0, parsedValue)}s`
+	}
+
+	function parseDelayValue(value) {
+		if (typeof value !== 'string') {
+			return 0
+		}
+
+		const parsedValue = Number.parseInt(value.replace(/s$/i, ''), 10)
+
+		return Number.isNaN(parsedValue) ? 0 : Math.max(0, parsedValue)
+	}
+
+	function CardRadioGroup({ label, name, selected, options, onChange }) {
+		return createElement(
+			'fieldset',
+			{
+				className:
+					'easy-dialogs-settings__card-radio components-base-control'
+			},
+			createElement(
+				'legend',
+				{ className: 'components-base-control__label' },
+				label
+			),
+			createElement(
+				'div',
+				{ className: 'easy-dialogs-settings__card-radio-grid' },
+				options.map((option) =>
+					createElement(
+						'label',
+						{
+							key: option.value,
+							className:
+								'easy-dialogs-settings__card-radio-option' +
+								(selected === option.value
+									? ' is-selected'
+									: '')
+						},
+						createElement('input', {
+							type: 'radio',
+							name,
+							value: option.value,
+							checked: selected === option.value,
+							onChange: () => onChange(option.value)
+						}),
+						createElement(
+							'span',
+							{
+								className:
+									'easy-dialogs-settings__card-radio-label'
+							},
+							option.label
+						)
+					)
+				)
+			)
+		)
+	}
+
 	function EasyDialogsSettingsPanel() {
-		const postType = useSelect(
-			(select) => select('core/editor').getCurrentPostType(),
-			[]
-		)
-		const [meta = {}, setMeta] = useEntityProp(
-			'postType',
-			postType || 'post',
-			'meta'
-		)
+		const { meta = {}, postType } = useSelect((select) => {
+			const editorStore = select('core/editor')
+
+			return {
+				meta: editorStore.getEditedPostAttribute('meta') || {},
+				postType: editorStore.getCurrentPostType()
+			}
+		}, [])
+		const { editPost } = useDispatch('core/editor')
 
 		if (postType !== 'easy-dialog') {
 			return null
 		}
 
 		const updateMeta = (key, value) => {
-			setMeta({
-				...meta,
-				[key]: value
+			editPost({
+				meta: {
+					...meta,
+					[key]: value
+				}
 			})
 		}
 
@@ -80,8 +146,9 @@
 				onChange: (value) => updateMeta(META_KEYS.width, value || ''),
 				isResetValueOnUnitChange: true
 			}),
-			createElement(RadioControl, {
+			createElement(CardRadioGroup, {
 				label: __('Display Frequency', 'easy-dialogs'),
+				name: 'easy-dialog-frequency',
 				selected: meta[META_KEYS.frequency] || 'always',
 				options: [
 					{
@@ -89,14 +156,15 @@
 						value: 'once'
 					},
 					{
-						label: __('Show Every Page Visit', 'easy-dialogs'),
+						label: __('Show Every Visit', 'easy-dialogs'),
 						value: 'always'
 					}
 				],
 				onChange: (value) => updateMeta(META_KEYS.frequency, value)
 			}),
-			createElement(RadioControl, {
+			createElement(CardRadioGroup, {
 				label: __('Page Scope', 'easy-dialogs'),
+				name: 'easy-dialog-page-scope',
 				selected: meta[META_KEYS.pageScope] || 'all',
 				options: [
 					{
@@ -112,6 +180,7 @@
 			}),
 			(meta[META_KEYS.pageScope] || 'all') === 'some'
 				? createElement(TextareaControl, {
+						className: 'easy-dialogs-settings__page-paths',
 						label: __('Page Path Patterns', 'easy-dialogs'),
 						help: __(
 							'Enter one path per line. Use * as a wildcard. Examples: /about, /locations/*, /menu/*/dinner',
@@ -123,27 +192,41 @@
 							updateMeta(META_KEYS.pagePaths, value)
 					})
 				: createElement(Fragment, null),
+			(meta[META_KEYS.pageScope] || 'all') === 'some'
+				? createElement(ToggleControl, {
+						className: 'easy-dialogs-settings__exclude-paths',
+						label: __('Hide On Matching Paths', 'easy-dialogs'),
+						help: __(
+							'When enabled, the dialog will be hidden on pages matching the patterns above.',
+							'easy-dialogs'
+						),
+						checked: meta[META_KEYS.excludePaths] ?? false,
+						onChange: (value) =>
+							updateMeta(META_KEYS.excludePaths, value)
+					})
+				: createElement(Fragment, null),
 			createElement(ToggleControl, {
+				className: 'easy-dialogs-settings__toggle',
 				label: __('Show Close Icon', 'easy-dialogs'),
 				checked: meta[META_KEYS.showCloseIcon] ?? true,
 				onChange: (value) => updateMeta(META_KEYS.showCloseIcon, value)
 			}),
-			createElement(TextControl, {
+			createElement(UnitControl, {
+				className: 'easy-dialogs-settings__delay',
 				label: __('Delay Before Opening', 'easy-dialogs'),
-				type: 'number',
-				min: '0',
-				step: '1',
+				units: delayUnits,
+				value: formatDelayValue(meta[META_KEYS.delaySeconds] ?? 0),
+				min: 0,
+				step: 1,
+				isResetValueOnUnitChange: false,
 				help: __(
 					'Number of seconds to wait before opening the dialog.',
 					'easy-dialogs'
 				),
-				value: String(meta[META_KEYS.delaySeconds] ?? 0),
 				onChange: (value) => {
-					const parsedValue = Number.parseInt(value, 10)
-
 					updateMeta(
 						META_KEYS.delaySeconds,
-						Number.isNaN(parsedValue) ? 0 : Math.max(0, parsedValue)
+						parseDelayValue(value || '0s')
 					)
 				}
 			})

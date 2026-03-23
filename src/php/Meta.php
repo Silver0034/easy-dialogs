@@ -4,14 +4,15 @@ namespace EasyDialogs;
 
 final class Meta
 {
-    public const START_DATE      = '_easy_dialog_start_date';
-    public const END_DATE        = '_easy_dialog_end_date';
-    public const WIDTH           = '_easy_dialog_width';
-    public const FREQUENCY       = '_easy_dialog_frequency';
-    public const PAGE_SCOPE      = '_easy_dialog_page_scope';
-    public const PAGE_PATHS      = '_easy_dialog_page_paths';
-    public const SHOW_CLOSE_ICON = '_easy_dialog_show_close_icon';
-    public const DELAY_SECONDS   = '_easy_dialog_delay_seconds';
+    public const START_DATE           = '_easy_dialog_start_date';
+    public const END_DATE             = '_easy_dialog_end_date';
+    public const WIDTH                = '_easy_dialog_width';
+    public const FREQUENCY            = '_easy_dialog_frequency';
+    public const PAGE_SCOPE           = '_easy_dialog_page_scope';
+    public const PAGE_PATHS           = '_easy_dialog_page_paths';
+    public const EXCLUDE_PATHS        = '_easy_dialog_exclude_matching_paths';
+    public const SHOW_CLOSE_ICON      = '_easy_dialog_show_close_icon';
+    public const DELAY_SECONDS        = '_easy_dialog_delay_seconds';
 
     public function register(): void
     {
@@ -118,6 +119,24 @@ final class Meta
                     'schema' => array(
                         'type'    => 'string',
                         'default' => '',
+                    ),
+                ),
+            )
+        );
+
+        register_post_meta(
+            PostType::POST_TYPE,
+            self::EXCLUDE_PATHS,
+            array(
+                'type'              => 'boolean',
+                'single'            => true,
+                'default'           => false,
+                'sanitize_callback' => array($this, 'sanitize_boolean'),
+                'auth_callback'     => array($this, 'can_edit_dialogs'),
+                'show_in_rest'      => array(
+                    'schema' => array(
+                        'type'    => 'boolean',
+                        'default' => false,
                     ),
                 ),
             )
