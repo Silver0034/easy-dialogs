@@ -161,15 +161,12 @@ final class FrontendRenderer
     private function render_dialog(WP_Post $dialog): void
     {
         $title           = get_the_title($dialog);
-        $title_id        = 'easy-dialog-title-' . $dialog->ID;
         $content         = apply_filters('the_content', $dialog->post_content);
         $width           = (string) get_post_meta($dialog->ID, Meta::WIDTH, true);
         $delay_seconds   = (int) get_post_meta($dialog->ID, Meta::DELAY_SECONDS, true);
         $frequency       = (string) get_post_meta($dialog->ID, Meta::FREQUENCY, true);
         $show_close_icon = (bool) get_post_meta($dialog->ID, Meta::SHOW_CLOSE_ICON, true);
-        $label_attribute = '' !== $title
-            ? ' aria-labelledby="' . esc_attr($title_id) . '"'
-            : ' aria-label="' . esc_attr__('Site dialog', 'easy-dialogs') . '"';
+        $aria_label      = '' !== $title ? esc_attr($title) : esc_attr__('Site dialog', 'easy-dialogs');
         $style_attribute = '' !== $width
             ? ' style="--easy-dialog-width: ' . esc_attr($width) . ';"'
             : '';
@@ -181,8 +178,11 @@ final class FrontendRenderer
         echo ' data-easy-dialog-id="' . esc_attr((string) $dialog->ID) . '"';
         echo ' data-easy-dialog-delay="' . esc_attr((string) max(0, $delay_seconds)) . '"';
         echo ' data-easy-dialog-show-once="' . esc_attr('once' === $frequency ? '1' : '0') . '"';
+        if ('' !== $title) {
+            echo ' data-easy-dialog-title="' . esc_attr($title) . '"';
+        }
         echo $style_attribute;
-        echo $label_attribute;
+        echo ' aria-label="' . $aria_label . '"';
         echo '>';
         echo '<div class="easy-dialogs__inner">';
 
@@ -190,10 +190,6 @@ final class FrontendRenderer
             echo '<button type="button" class="easy-dialogs__close" data-easy-dialog-close aria-label="' . esc_attr__('Close dialog', 'easy-dialogs') . '">';
             echo '<span aria-hidden="true">&times;</span>';
             echo '</button>';
-        }
-
-        if ('' !== $title) {
-            echo '<h2 class="easy-dialogs__title" id="' . esc_attr($title_id) . '">' . esc_html($title) . '</h2>';
         }
 
         echo '<div class="easy-dialogs__content">' . $content . '</div>';
