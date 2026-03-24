@@ -12,11 +12,20 @@ final class FrontendRenderer
      */
     private ?array $active_dialogs = null;
 
+    /**
+     * @var array<int, string>
+     */
+    private array $rendered_content = array();
+
     public function enqueue_assets(): void
     {
-        if (array() === $this->get_active_dialogs()) {
+        $dialogs = $this->get_active_dialogs();
+
+        if (array() === $dialogs) {
             return;
         }
+
+        $this->prime_rendered_content($dialogs);
 
         $script_basename = 'easy-dialogs.min.js';
         $style_basename  = 'easy-dialogs.min.css';
@@ -161,7 +170,7 @@ final class FrontendRenderer
     private function render_dialog(WP_Post $dialog): void
     {
         $title           = get_the_title($dialog);
-        $content         = apply_filters('the_content', $dialog->post_content);
+        $content         = $this->get_rendered_content($dialog);
         $width           = (string) get_post_meta($dialog->ID, Meta::WIDTH, true);
         $delay_seconds   = (int) get_post_meta($dialog->ID, Meta::DELAY_SECONDS, true);
         $frequency       = (string) get_post_meta($dialog->ID, Meta::FREQUENCY, true);
@@ -197,5 +206,33 @@ final class FrontendRenderer
         echo '<div class="easy-dialogs__content">' . $content . '</div>';
         echo '</div>';
         echo '</dialog>';
+    }
+
+    /**
+     * @param WP_Post[] $dialogs
+     */
+    private function prime_rendered_content(array $dialogs): void
+    {
+        foreach ($dialogs as $dialog) {
+            if (isset($this->rendered_content[$dialog->ID])) {
+                continue;
+            }
+
+            setup_postdata($dialog);
+            $this->rendered_content[$dialog->ID] = apply_filters('the_content', $dialog->post_content);
+        }
+
+        wp_reset_postdata();
+    }
+
+    private function get_rendered_content(WP_Post $dialog): string
+    {
+        if (! isset($this->rendered_content[$dialog->ID])) {
+            setup_postdata($dialog);
+            $this->rendered_content[$dialog->ID] = apply_filters('the_content', $dialog->post_content);
+            wp_reset_postdata();
+        }
+
+        return $this->rendered_content[$dialog->ID];
     }
 }
