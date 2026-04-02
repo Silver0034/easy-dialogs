@@ -1,4 +1,8 @@
 const STORAGE_PREFIX = 'easy-dialog-seen-'
+const SYNC_REQUEST_KEY = 'easy-dialog-sync-request'
+const SYNC_RESPONSE_KEY = 'easy-dialog-sync-response'
+const SYNC_WAIT_MS = 150
+const TAB_ID = `${Date.now()}-${Math.random().toString(16).slice(2)}`
 const dialogOpeners = new WeakMap()
 
 function getDialogRoot() {
@@ -44,6 +48,165 @@ function incrementDialogShowCount(storage, dialogId) {
 
 	const currentCount = getDialogShowCount(storage, dialogId)
 	storage.setItem(`${STORAGE_PREFIX}${dialogId}`, String(currentCount + 1))
+}
+
+function getAllDialogShowCounts(storage) {
+	if (!storage) {
+		return {}
+	}
+
+	const counts = {}
+
+	for (let index = 0; index < storage.length; index += 1) {
+		const key = storage.key(index)
+
+		if (!key || !key.startsWith(STORAGE_PREFIX)) {
+			continue
+		}
+
+		const dialogId = key.slice(STORAGE_PREFIX.length)
+		const value = parseInt(storage.getItem(key) || '0', 10)
+
+		if (!dialogId || Number.isNaN(value)) {
+			continue
+		}
+
+		counts[dialogId] = value
+	}
+
+	return counts
+}
+
+function applyDialogShowCounts(storage, nextCounts) {
+	if (!storage || !nextCounts || typeof nextCounts !== 'object') {
+		return
+	}
+
+	Object.entries(nextCounts).forEach(([dialogId, rawCount]) => {
+		const incomingCount = Number(rawCount)
+
+		if (!dialogId || Number.isNaN(incomingCount) || incomingCount < 0) {
+			return
+		}
+
+		const currentCount = getDialogShowCount(storage, dialogId)
+		if (incomingCount > currentCount) {
+			storage.setItem(
+				`${STORAGE_PREFIX}${dialogId}`,
+				String(incomingCount)
+			)
+		}
+	})
+}
+
+function getLocalStorage() {
+	try {
+		const storage = window.localStorage
+		const probeKey = `${STORAGE_PREFIX}local-probe`
+
+		storage.setItem(probeKey, '1')
+		storage.removeItem(probeKey)
+
+		return storage
+	} catch (error) {
+		return null
+	}
+}
+
+function parseSyncPayload(value) {
+	if (!value) {
+		return null
+	}
+
+	try {
+		return JSON.parse(value)
+	} catch (error) {
+		return null
+	}
+}
+
+function setupSyncSessionResponder(storage) {
+	const localStorage = getLocalStorage()
+
+	if (!storage || !localStorage) {
+		return
+	}
+
+	window.addEventListener('storage', (event) => {
+		if (event.key !== SYNC_REQUEST_KEY || !event.newValue) {
+			return
+		}
+
+		const payload = parseSyncPayload(event.newValue)
+		if (!payload || payload.tabId === TAB_ID || !payload.requestId) {
+			return
+		}
+
+		const response = JSON.stringify({
+			type: 'sync-response',
+			requestId: payload.requestId,
+			tabId: TAB_ID,
+			counts: getAllDialogShowCounts(storage),
+			timestamp: Date.now()
+		})
+
+		localStorage.setItem(SYNC_RESPONSE_KEY, response)
+		localStorage.removeItem(SYNC_RESPONSE_KEY)
+	})
+}
+
+function syncSessionsAcrossTabs(storage) {
+	const localStorage = getLocalStorage()
+
+	if (!storage || !localStorage) {
+		return Promise.resolve()
+	}
+
+	return new Promise((resolve) => {
+		const requestId = `${Date.now()}-${Math.random().toString(16).slice(2)}`
+		let didFinish = false
+
+		const complete = () => {
+			if (didFinish) {
+				return
+			}
+
+			didFinish = true
+			window.removeEventListener('storage', onStorage)
+			resolve()
+		}
+
+		const onStorage = (event) => {
+			if (event.key !== SYNC_RESPONSE_KEY || !event.newValue) {
+				return
+			}
+
+			const payload = parseSyncPayload(event.newValue)
+			if (
+				!payload ||
+				payload.requestId !== requestId ||
+				payload.tabId === TAB_ID
+			) {
+				return
+			}
+
+			applyDialogShowCounts(storage, payload.counts)
+		}
+
+		window.addEventListener('storage', onStorage)
+
+		const request = JSON.stringify({
+			type: 'sync-request',
+			requestId,
+			tabId: TAB_ID,
+			timestamp: Date.now()
+		})
+
+		localStorage.setItem(SYNC_REQUEST_KEY, request)
+		localStorage.removeItem(SYNC_REQUEST_KEY)
+
+		window.setTimeout(complete, SYNC_WAIT_MS)
+	})
 }
 
 function pushDataLayerEvent(eventName, payload = {}) {
@@ -207,7 +370,7 @@ function initializeDialog(dialog, targetContainer, storage) {
 	openDialog(dialog, storage)
 }
 
-function initializeDialogs() {
+function initializeDialogs(storage = getSessionStorage()) {
 	const root = getDialogRoot()
 
 	if (!root) {
@@ -215,7 +378,6 @@ function initializeDialogs() {
 	}
 
 	const targetContainer = getTargetContainer()
-	const storage = getSessionStorage()
 	const dialogs = root.querySelectorAll('[data-easy-dialog]')
 
 	dialogs.forEach((dialog) =>
@@ -224,10 +386,20 @@ function initializeDialogs() {
 	root.remove()
 }
 
+const dialogSessionStorage = getSessionStorage()
+setupSyncSessionResponder(dialogSessionStorage)
+const initialSyncPromise = syncSessionsAcrossTabs(dialogSessionStorage)
+
+function initializeDialogsAfterSync() {
+	initialSyncPromise.finally(() => {
+		initializeDialogs(dialogSessionStorage)
+	})
+}
+
 if (document.readyState === 'loading') {
-	document.addEventListener('DOMContentLoaded', initializeDialogs, {
+	document.addEventListener('DOMContentLoaded', initializeDialogsAfterSync, {
 		once: true
 	})
 } else {
-	initializeDialogs()
+	initializeDialogsAfterSync()
 }
