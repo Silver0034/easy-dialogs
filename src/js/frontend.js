@@ -262,6 +262,34 @@ function bindBackdropClose(dialog) {
 	})
 }
 
+function bindDialogInteractions(dialog, storage) {
+	dialog.addEventListener('click', (event) => {
+		const target = event.target instanceof HTMLElement ? event.target : null
+		if (!target) {
+			return
+		}
+
+		// Check if clicked element or its parent is a button or link
+		const clickedButton = target.closest('button, a')
+		if (!clickedButton) {
+			return
+		}
+
+		// Don't track the close button
+		if (clickedButton.hasAttribute('data-easy-dialog-close')) {
+			return
+		}
+
+		// Push interaction event
+		pushDataLayerEvent('easy_dialog_interacted', {
+			...getDialogTrackingData(dialog, storage),
+			interaction_type: clickedButton.tagName.toLowerCase(),
+			interaction_text:
+				clickedButton.textContent?.trim().slice(0, 50) || ''
+		})
+	})
+}
+
 function focusDialog(dialog) {
 	// Move initial focus to the dialog itself so keyboard users start at the modal container.
 	window.setTimeout(() => {
@@ -351,6 +379,7 @@ function initializeDialog(dialog, targetContainer, storage) {
 	targetContainer.appendChild(dialog)
 	bindCloseButton(dialog)
 	bindBackdropClose(dialog)
+	bindDialogInteractions(dialog, storage)
 	dialog.addEventListener('close', () => {
 		restoreDialogOpener(dialog)
 		pushDataLayerEvent('easy_dialog_close', {
