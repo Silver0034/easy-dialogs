@@ -13,6 +13,7 @@ const inertElements = new Set()
 // Kept in page memory only, until the visitor consents.
 const unsavedCounts = new Map()
 let heldEvents = []
+let isConsentApplied = false
 let isSyncResponderReady = false
 
 function getDialogRoot() {
@@ -308,15 +309,19 @@ function pushDataLayerEvent(eventName, payload = {}) {
 
 	const event = { event: eventName, plugin: 'easy-dialogs', ...payload }
 
-	if (hasConsent('statistics')) {
-		window.dataLayer.push(event)
-	} else if (!window.Cookiebot?.hasResponse) {
+	// Cookiebot sets the consent values before it tells Tag Manager about them, so
+	// hold events until the choice is final to keep them in order.
+	if (!isConsentApplied) {
 		heldEvents.push(event)
+	} else if (hasConsent('statistics')) {
+		window.dataLayer.push(event)
 	}
 }
 
 // Runs on every page load once the choice is known, and whenever it changes.
 function applyConsentChoice() {
+	isConsentApplied = true
+
 	if (hasConsent('preferences')) {
 		const storage = getConsentedStorage()
 
