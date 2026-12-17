@@ -14,7 +14,7 @@ Easy Dialogs lets you create popup dialogs that appear to visitors on the fronte
 
 1. In the WordPress admin, go to **Easy Dialogs** in the left menu.
 2. Click **Add Dialog**.
-3. Give it a title (internal only — visitors will not see this).
+3. Give it a title. It isn't shown on screen, but screen readers announce it to visitors, so write it for them (e.g. "New Year's Eve dinner").
 4. Write your dialog content in the editor just like a page. You can use text, images, buttons, or any blocks.
 5. Configure display settings in the **Easy Dialog Settings** panel in the right sidebar.
 6. **Publish** when ready.
@@ -42,7 +42,7 @@ Sets the maximum width of the popup. Use the unit selector to choose from `px`, 
 
 | Option               | Description                                                                             |
 | -------------------- | --------------------------------------------------------------------------------------- |
-| **Only Show Once**   | Shows once per browser session. Resets when the visitor closes and reopens the browser. |
+| **Only Show Once**   | Shows until the visitor closes it or follows a link in it, then stays away for the rest of the browser session. Without cookie consent, shows on the first page of the visit only (see below). |
 | **Show Every Visit** | Shows every time the visitor loads a qualifying page.                                   |
 
 ### Page Scope
@@ -92,7 +92,24 @@ Easy Dialogs is built with keyboard and screen reader users in mind:
 - When a dialog opens, keyboard focus moves into the popup automatically.
 - The close button is always reachable by pressing Tab, even when it is visually hidden.
 - When a dialog closes, focus returns to wherever it was before the popup appeared.
+- Pressing Escape closes the dialog.
+- Animations are turned off for visitors who prefer reduced motion.
 - Screen readers will announce the dialog using the post title as the accessible label.
+
+### Cookiebot banner
+
+While a Cookiebot banner is showing, dialogs open in the space above the banner, so visitors can use the banner and the dialog in either order. The overlay covers the page but not the banner. Focus stays where it is until the cookie choice is made, then moves to the dialog. Once a visitor has made their choice, dialogs open as normal modals.
+
+### Cookie consent
+
+On sites with Cookiebot, nothing is stored or tracked without consent:
+
+| Cookiebot category | Allowed | Declined or not chosen yet |
+| ------------------ | ------- | -------------------------- |
+| **Preferences** | "Only Show Once" is remembered in the browser | Nothing is stored. "Only Show Once" dialogs show on the first page of the visit only, based on the referrer. A blank referrer counts as a new visit. |
+| **Statistics** | Events go to the `dataLayer` | Declined: no events. Not chosen yet: events wait in page memory and are sent if the visitor accepts on that page. |
+
+"Show Every Visit" dialogs always show. If consent is withdrawn, saved data is deleted. Sites without Cookiebot have no consent to check, so everything is allowed.
 
 ---
 
@@ -160,19 +177,26 @@ npm run build     # Production build
 
 ### Session Storage
 
-Show-once tracking is stored in `sessionStorage` with the key format `easy-dialog-seen-{postId}`. The value is the number of times the dialog has been shown in the current browser session. State clears automatically when the visitor closes the browser tab/window.
+With Preferences consent, show-once tracking is stored in `sessionStorage` with the key format `easy-dialog-seen-{postId}`. The value is the number of times the dialog has been shown in the current browser session. `easy-dialog-seen-{postId}-done` is set once the visitor closes the dialog or follows a link in it, and is what `Only Show Once` checks. State clears automatically when the visitor closes the browser tab/window.
 
 ### dataLayer Events
 
-If `window.dataLayer` is present (e.g. Google Tag Manager is active), the plugin pushes three events with non-PII metadata:
+If `window.dataLayer` is present (e.g. Google Tag Manager is active), and the visitor has allowed Statistics, the plugin pushes these events with non-PII metadata:
 
 | Event                    | When                                                                                          |
 | ------------------------ | --------------------------------------------------------------------------------------------- |
 | `easy_dialog_open`       | Dialog is shown to the visitor                                                                |
 | `easy_dialog_close`      | Visitor closes the dialog (includes `close_reason`: `close-button`, `backdrop`, or `dismiss`) |
-| `easy_dialog_suppressed` | Dialog was skipped due to show-once session rule                                              |
+| `easy_dialog_interacted` | Visitor clicks a link or button in the dialog (includes `interaction_type`, `interaction_text`) |
+| `easy_dialog_suppressed` | Dialog was skipped (includes `suppression_reason`: `session_show_once` or `continuing_visit`) |
 
 All events include: `plugin`, `dialog_id`, `dialog_frequency`, `dialog_delay_seconds`, `dialog_show_count`.
+
+### WP Rocket
+
+The plugin keeps its own stylesheet out of Remove Unused CSS through the `rocket_rucss_external_exclusions` filter, so no WP Rocket setting is needed. This doesn't cover the CSS of the blocks inside a dialog. If Remove Unused CSS is on, clear the used CSS when a dialog starts showing.
+
+It also keeps its script out of Delay JavaScript Execution through `rocket_delay_js_exclusions`, so dialogs open without waiting for the visitor to interact.
 
 ### Path Matching
 

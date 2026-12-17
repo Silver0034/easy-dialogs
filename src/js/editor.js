@@ -127,6 +127,14 @@
 				name: 'easy-dialogs-settings',
 				title: __('Easy Dialog Settings', 'easy-dialogs')
 			},
+			createElement(
+				'p',
+				null,
+				__(
+					'Screen readers announce the dialog title to visitors, so write it for them.',
+					'easy-dialogs'
+				)
+			),
 			createElement(TextControl, {
 				label: __('Start Date', 'easy-dialogs'),
 				type: 'date',

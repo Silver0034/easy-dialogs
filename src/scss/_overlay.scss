@@ -1,0 +1,24 @@
+@use 'variables' as *;
+
+// Only modal dialogs get a ::backdrop, so this stands in for it while the cookie
+// banner is showing. It sits below the dialog and the banner. It can't be on the
+// dialog itself, whose transform and overflow would clip it.
+body:has(.easy-dialogs__dialog[data-easy-dialog-non-modal][open]) {
+	&::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: 2147483629;
+		background: $easy-dialog-backdrop;
+		backdrop-filter: blur(0.5rem);
+		transition: opacity $easy-dialog-transition;
+
+		@starting-style {
+			opacity: 0;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+}

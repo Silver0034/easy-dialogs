@@ -4,10 +4,13 @@
 	width: min(var(--easy-dialog-width, 42rem), calc(100vw - 2rem));
 	max-width: calc(100vw - 2rem);
 	max-height: calc(100vh - 2rem);
+	max-height: calc(100dvh - 2rem);
 	position: fixed;
 	top: 50%;
 	left: 50%;
-	margin: 0;
+	// !important because WordPress layout styles add a top margin to blocks in the
+	// content area, which pushes the dialog off center.
+	margin: 0 !important;
 	overflow: auto;
 	padding: 0;
 	border: 0;
@@ -36,6 +39,23 @@
 		}
 	}
 
+	// Used while the cookie banner is showing: sits just below it in the stack,
+	// centered in the space above it. See updateCookieBannerSpace().
+	&[data-easy-dialog-non-modal] {
+		top: calc((100vh - var(--easy-dialog-banner-space, 0px)) / 2);
+		top: calc((100dvh - var(--easy-dialog-banner-space, 0px)) / 2);
+		max-height: calc(100vh - var(--easy-dialog-banner-space, 0px) - 2rem);
+		max-height: calc(100dvh - var(--easy-dialog-banner-space, 0px) - 2rem);
+		z-index: 2147483630;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&,
+		&::backdrop {
+			transition: none;
+		}
+	}
+
 	&::backdrop {
 		background: $easy-dialog-backdrop;
 		backdrop-filter: blur(0.5rem);
@@ -50,19 +70,26 @@
 	}
 
 	.easy-dialogs__inner {
-		position: relative;
-		padding: clamp(1.5rem, 1.15rem + 1vw, 2.5rem);
+		--easy-dialog-padding: clamp(1.5rem, 1.15rem + 1vw, 2.5rem);
+
+		display: flow-root;
+		padding: var(--easy-dialog-padding);
 
 		// Remove padding if content is wrapped in a single container block
-		// (Group, Stack, Row, etc. — blocks that manage their own spacing)
+		// (Cover, Group, Stack, Row, etc. — blocks that manage their own spacing)
+		&:has(> .easy-dialogs__content > .wp-block-cover:only-child),
 		&:has(> .easy-dialogs__content > .wp-block-group:only-child),
 		&:has(> .easy-dialogs__content > .wp-block-stack:only-child),
 		&:has(> .easy-dialogs__content > .wp-block-row:only-child) {
-			padding: 0;
+			--easy-dialog-padding: 0px;
 		}
 	}
 
 	.easy-dialogs__content {
+		// Stop blocks with a fixed aspect ratio from overflowing on small screens.
+		> * {
+			max-width: 100%;
+		}
 		> :first-child {
 			margin-top: 0;
 		}
@@ -72,15 +99,19 @@
 	}
 
 	.easy-dialogs__close {
-		position: absolute;
-		top: 0.85rem;
-		right: 0.85rem;
-		display: inline-flex;
+		// Sticky so it stays reachable when the content scrolls. The negative
+		// bottom margin lets the content sit underneath it.
+		position: sticky;
+		top: 0.5rem;
+		margin: calc(0.5rem - var(--easy-dialog-padding))
+			calc(0.5rem - var(--easy-dialog-padding))
+			calc(var(--easy-dialog-padding) - 3.25rem) auto;
+		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 1.5rem;
-		height: 1.5rem;
-		padding: 0.05rem;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0.5rem;
 		border: 0;
 		border-radius: 999px;
 		background: oklch(100% 0 271 / 0.65);
@@ -92,8 +123,10 @@
 		backdrop-filter: blur(0.25rem);
 
 		&:focus-visible {
-			outline: 2px solid currentColor;
-			outline-offset: 2px;
+			// Two tones so the ring shows on light and dark content.
+			outline: 2px solid black;
+			outline-offset: 0;
+			box-shadow: 0 0 0 4px white;
 		}
 
 		&.easy-dialogs__close--focus-only {

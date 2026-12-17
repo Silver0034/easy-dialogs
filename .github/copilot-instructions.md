@@ -49,7 +49,13 @@ Store dialog configuration in post meta exposed to the block editor sidebar.
 
 - Render dialogs only when they are active for the current request
 - Only enqueue frontend assets when at least one dialog is active for the current request
-- Use `sessionStorage` for the `Only Show Once` behavior so the state clears when the browser session ends
+- Use `sessionStorage` for the `Only Show Once` behavior so the state clears when the browser session ends; a dialog counts as seen when it is closed or a link in it is followed, not when it opens
+- Never write to the visitor's device without Cookiebot Preferences consent, or push `dataLayer` events without Statistics consent. Without Preferences consent, `Only Show Once` dialogs use the referrer to show on the first page of a visit only; `Show Every Visit` dialogs ignore the referrer
+- While a Cookiebot banner is showing, open dialogs as non-modal in the space above it, without moving focus, so the banner stays usable; otherwise open them as modals
+- Non-modal dialogs use a `body::after` overlay in place of `::backdrop`, and the page behind is made `inert` apart from the banner
+- Keep the frontend script exempt from Cookiebot's automatic blocking (`data-cookieconsent="ignore"`)
+- Keep the frontend stylesheet out of WP Rocket's Remove Unused CSS with `rocket_rucss_external_exclusions`, not `rocket_rucss_safelist`, which only applies when used CSS is generated
+- Keep the frontend script out of WP Rocket's Delay JavaScript Execution with `rocket_delay_js_exclusions`
 - Allow multiple dialogs on the same page; do not queue or serialize them unless the requirements change later
 - Use CSS `@starting-style` for a fade-in-up effect when supported; fall back to native open behavior without JavaScript animation workarounds
 - Always keep a close button in the DOM for keyboard accessibility; when `Show Close Icon` is disabled, visually hide it by default but reveal it on focus

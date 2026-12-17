@@ -75,6 +75,9 @@ final class Plugin
         add_action('template_redirect', array($this->post_type, 'prevent_public_access'));
         add_action('enqueue_block_editor_assets', array($this->editor, 'enqueue_assets'));
         add_action('wp_enqueue_scripts', array($this->frontend_renderer, 'enqueue_assets'), 0);
+        add_filter('wp_script_attributes', array($this->frontend_renderer, 'exempt_script_from_cookiebot'));
+        add_filter('rocket_rucss_external_exclusions', array($this->frontend_renderer, 'exempt_stylesheet_from_rucss'));
+        add_filter('rocket_delay_js_exclusions', array($this->frontend_renderer, 'exempt_script_from_delay_js'));
         add_action('wp_footer', array($this->frontend_renderer, 'render_dialogs'), 20);
     }
 }

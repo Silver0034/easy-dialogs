@@ -53,6 +53,47 @@ final class FrontendRenderer
         }
     }
 
+    /**
+     * Stop Cookiebot's automatic blocking from holding back the dialog script.
+     *
+     * @param array<string, string|bool> $attributes
+     * @return array<string, string|bool>
+     */
+    public function exempt_script_from_cookiebot(array $attributes): array
+    {
+        if ('easy-dialogs-js' === ($attributes['id'] ?? '')) {
+            $attributes['data-cookieconsent'] = 'ignore';
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * Keep WP Rocket's Remove Unused CSS from stripping the dialog stylesheet.
+     *
+     * Used here instead of rocket_rucss_safelist, which only applies when used
+     * CSS is generated and so misses dialogs that start showing after that.
+     */
+    public function exempt_stylesheet_from_rucss(mixed $exclusions): array
+    {
+        $exclusions   = (array) $exclusions;
+        $exclusions[] = '/easy-dialogs/dist/easy-dialogs.min.css';
+
+        return $exclusions;
+    }
+
+    /**
+     * Let dialogs open without waiting for the visitor to interact when
+     * WP Rocket's Delay JavaScript Execution is on.
+     */
+    public function exempt_script_from_delay_js(mixed $exclusions): array
+    {
+        $exclusions   = (array) $exclusions;
+        $exclusions[] = '/easy-dialogs/dist/easy-dialogs.min.js';
+
+        return $exclusions;
+    }
+
     public function render_dialogs(): void
     {
         $dialogs = $this->get_active_dialogs();
